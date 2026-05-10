@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog | The CookBook</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* Specific page styles for the details overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 40px;
+            animation: fadeInUp 0.4s ease;
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px; right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none; color: #fff;
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        .modal-title { color: var(--accent); margin-bottom: 20px; }
+        .section-title { margin: 20px 0 10px; font-weight: 600; color: #fff; border-bottom: 1px solid var(--glass-border); padding-bottom: 5px;}
+        .ing-list { padding-left: 20px; color: var(--text-muted); }
+        .ing-list li { margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+    
+    <nav class="glass-navbar">
+        <a href="home.html" class="brand-logo">Cook<span>Book</span></a>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="allrecipes.html" class="active">Recipes</a>
+            <a href="aboutus.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+    </nav>
+
+    <main class="main-content fade-in">
+        <div class="hero-section" style="text-align: left; padding-top: 40px;">
+            <h1>Recipe Repository</h1>
+            <p style="margin: 0;">Filter and explore premium recipes carefully prepared and detailed step-by-step.</p>
+        </div>
+
+        <div class="recipe-grid" id="all-recipes-grid" style="margin-top: 30px;">
+            <!-- Dynamic Render -->
+        </div>
+    </main>
+
+    <!-- Recipe Detail Overlay Modal -->
+    <div class="modal-overlay" id="recipeModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h2 class="modal-title font-outfit" id="modal-title">Recipe Name</h2>
+            <img src="" id="modal-img" style="width:100%; height: 250px; object-fit: cover; border-radius: 16px; margin-bottom:20px;">
+            
+            <h4 class="section-title">Ingredients</h4>
+            <ul class="ing-list" id="modal-ingredients"></ul>
+
+            <h4 class="section-title">Instructions</h4>
+            <p id="modal-instructions" style="color: var(--text-muted); line-height: 1.8;"></p>
+        </div>
+    </div>
+
+    <script>
+        const database = {
+            "Paneer Butter Masala": {
+                category: "Main Course",
+                time: "30 mins",
+                img: "https://images.unsplash.com/photo-1603894584373-5ac1290ae1f1?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    "250g Paneer (cubed)",
+                    "2 large Onions (chopped)",
+                    "3 Tomatoes (pureed)",
+                    "1 tbsp Ginger Garlic Paste",
+                    "2 tbsp Butter",
+                    "100ml Heavy Cream",
+                    "Spices: Garam Masala, Turmeric, Chili powder"
+                ],
+                instructions: "Heat butter in a pan. Sauté onions and ginger garlic paste until translucent. Add tomato puree and cook until oil separates. Add spices, followed by cream. Stir gently, then fold in paneer cubes. Simmer for 5 minutes and garnish with cilantro."
+            },
+            "Spiced Chicken Shawarma": {
+                category: "Street Food",
+                time: "45 mins",
+                img: "https://images.unsplash.com/photo-1662116765994-1e3e040879b7?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    "500g Chicken Breast (strips)",
+                    "3 tbsp Olive Oil",
+                    "Juice of 1 Lemon",
+                    "4 Pita breads",
+                    "Garlic Tahini sauce",
+                    "Spice mix: Cumin, Smoked paprika, Turmeric"
+                ],
+                instructions: "Marinate chicken in olive oil, lemon juice and spices for at least 30 mins. Grill or pan-fry until golden and fully cooked. Shred into bite sized pieces. Warm the pita, spread tahini, add chicken and vegetables, wrap tightly and serve."
+            },
+            "Belgian Chocolate Cake": {
+                category: "Dessert",
+                time: "60 mins",
+                img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80",
+                ingredients: [
+                    "2 cups All-purpose flour",
+                    "3/4 cup Cocoa Powder",
+                    "1.5 cups Sugar",
+                    "3 Eggs",
+                    "1 cup Milk",
+                    "1/2 cup Vegetable oil",
+                    "2 tsp Baking powder"
+                ],
+                instructions: "Preheat oven to 350°F (175°C). Whisk dry ingredients together. In a separate bowl, beat eggs, oil, and milk. Combine wet and dry mixtures until smooth. Pour into a greased pan and bake for 35 minutes until a toothpick inserted comes out clean."
+            }
+        };
+
+        const grid = document.getElementById('all-recipes-grid');
+
+        Object.keys(database).forEach(name => {
+            const data = database[name];
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+            card.innerHTML = `
+                <div class="recipe-img-wrapper">
+                    <img src="${data.img}" alt="${name}" class="recipe-img">
+                </div>
+                <div class="recipe-info">
+                    <h3>${name}</h3>
+                    <div class="recipe-tags">
+                        <span class="tag">${data.category}</span>
+                        <span class="tag">${data.time}</span>
+                    </div>
+                </div>
+            `;
+            card.onclick = () => openModal(name);
+            grid.appendChild(card);
+        });
+
+        const modal = document.getElementById('recipeModal');
+
+        function openModal(name) {
+            const rec = database[name];
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-img').src = rec.img;
+            document.getElementById('modal-instructions').innerText = rec.instructions;
+            
+            const ingContainer = document.getElementById('modal-ingredients');
+            ingContainer.innerHTML = '';
+            rec.ingredients.forEach(i => {
+                const li = document.createElement('li');
+                li.innerText = i;
+                ingContainer.appendChild(li);
+            });
+
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // Close if user clicks outside content
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

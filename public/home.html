@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore | The CookBook</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    
+    <nav class="glass-navbar">
+        <a href="home.html" class="brand-logo">Cook<span>Book</span></a>
+        <div class="nav-links">
+            <a href="home.html" class="active">Home</a>
+            <a href="allrecipes.html">Recipes</a>
+            <a href="aboutus.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+    </nav>
+
+    <main class="main-content fade-in">
+        <section class="hero-section">
+            <h1>Master The Kitchen.</h1>
+            <p>Discover artisanal recipes, curated by experts, designed for visual delight and gourmet taste.</p>
+            <button class="btn-primary" style="width: auto; padding: 12px 30px; margin-top: 10px;" onclick="window.location.href='allrecipes.html'">Browse Gallery</button>
+        </section>
+
+        <h2 class="font-outfit" style="margin-bottom: 25px; font-size: 1.8rem;">Featured Today</h2>
+        <div class="recipe-grid" id="featured-grid">
+            <!-- Loaded via JS -->
+        </div>
+    </main>
+
+    <script>
+        const featuredRecipes = [
+            {
+                id: 'pbm',
+                title: 'Paneer Butter Masala',
+                category: 'Indian',
+                time: '30 mins',
+                img: 'https://images.unsplash.com/photo-1603894584373-5ac1290ae1f1?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'shawarma',
+                title: 'Spiced Chicken Shawarma',
+                category: 'Middle Eastern',
+                time: '45 mins',
+                img: 'https://images.unsplash.com/photo-1662116765994-1e3e040879b7?auto=format&fit=crop&w=600&q=80'
+            },
+            {
+                id: 'cake',
+                title: 'Belgian Chocolate Cake',
+                category: 'Dessert',
+                time: '60 mins',
+                img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80'
+            }
+        ];
+
+        const grid = document.getElementById('featured-grid');
+        
+        featuredRecipes.forEach(recipe => {
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+            card.innerHTML = `
+                <div class="recipe-img-wrapper">
+                    <img src="${recipe.img}" alt="${recipe.title}" class="recipe-img">
+                </div>
+                <div class="recipe-info">
+                    <h3>${recipe.title}</h3>
+                    <div class="recipe-tags">
+                        <span class="tag">${recipe.category}</span>
+                        <span class="tag">${recipe.time}</span>
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => {
+                // Redirect to dynamic view if required
+                window.location.href = `allrecipes.html?search=${encodeURIComponent(recipe.title)}`;
+            });
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>
